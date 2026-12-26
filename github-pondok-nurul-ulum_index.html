@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pondok Nurul Ulum — Portal Santri, Wali Santri & Keuangan</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-soft: #eef4f0;
+      --text: #16231c;
+      --muted: #56695e;
+      --primary: #146c43;
+      --primary-hover: #0f5434;
+      --accent: #d9822b;
+      --danger: #b42318;
+      --border: #d7e2db;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(22, 35, 28, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #146c43, #0d472c);
+      color: #fff;
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; }
+    .brand p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.9; }
+    .mode-badge {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      overflow-x: auto;
+      gap: 6px;
+      padding: 8px 24px;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--surface-soft);
+      color: var(--primary);
+      border-color: #bfe0cd;
+    }
+    main {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 24px 48px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card h2, .card h3 { margin-top: 0; }
+    .stat-label { font-size: 0.85rem; color: var(--muted); }
+    .stat-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
+    .form-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--primary);
+      border: 1px solid #bfe0cd;
+    }
+    .btn-danger { background: var(--danger); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: var(--surface-soft); font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #16231c;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .announcement {
+      background: var(--surface-soft);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1 id="header-pondok-name">Pondok Nurul Ulum</h1>
+        <p id="header-pondok-alamat">Portal Wali Santri, Administrasi Santri & Keuangan</p>
+      </div>
+      <div class="mode-badge" id="backend-status">Memuat status koneksi...</div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-inner">
+      <button class="tab-btn active" data-tab="portal">Portal Wali Santri</button>
+      <button class="tab-btn" data-tab="santri">Santri & Pendaftaran</button>
+      <button class="tab-btn" data-tab="transaksi">Transaksi Masuk</button>
+      <button class="tab-btn" data-tab="pengeluaran">Pengeluaran</button>
+      <button class="tab-btn" data-tab="pengaturan">Pengaturan & Reset</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- TAB 1: PORTAL WALI SANTRI -->
+    <section id="tab-portal" class="tab-panel active">
+      <div class="grid">
+        <div class="card">
+          <div class="stat-label">Total Santri Terdaftar</div>
+          <div class="stat-value" id="stat-santri">0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Total Pemasukan</div>
+          <div class="stat-value" id="stat-pemasukan">Rp 0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Total Pengeluaran</div>
+          <div class="stat-value" id="stat-pengeluaran">Rp 0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Saldo Bersih</div>
+          <div class="stat-value" id="stat-saldo">Rp 0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Pengumuman & Informasi Pondok</h2>
+        <div class="announcement" id="portal-pengumuman">
+          Selamat datang di portal informasi Pondok Nurul Ulum.
+        </div>
+        <p style="margin-top: 12px; color: var(--muted); font-size: 0.9rem;">
+          Kontak Layanan Wali Santri: <strong id="portal-kontak">-</strong>
+        </p>
+        <div class="actions">
+          <button class="btn btn-secondary" onclick="refreshData()">Muat Ulang Data</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Cek Status Santri (Wali Santri)</h3>
+        <div class="form-grid">
+          <div>
+            <label for="cari-santri-input">Cari Nama / NIS / Wali</label>
+            <input type="text" id="cari-santri-input" placeholder="Ketik nama santri, NIS, atau nama wali..." oninput="renderPortalSantri()" />
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top: 14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>NIS</th>
+                <th>Nama Santri</th>
+                <th>Kamar</th>
+                <th>Wali Santri</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="portal-santri-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SANTRI & PENDAFTARAN -->
+    <section id="tab-santri" class="tab-panel">
+      <div class="card">
+        <h2 id="form-santri-title">Pendaftaran Santri Baru</h2>
+        <form id="santri-form" onsubmit="handleSantriSubmit(event)">
+          <input type="hidden" id="santri-id" />
+          <div class="form-grid">
+            <div>
+              <label for="santri-nama">Nama Lengkap *</label>
+              <input type="text" id="santri-nama" required />
+            </div>
+            <div>
+              <label for="santri-nis">NIS</label>
+              <input type="text" id="santri-nis" />
+            </div>
+            <div>
+              <label for="santri-kamar">Kamar / Asrama</label>
+              <input type="text" id="santri-kamar" />
+            </div>
+            <div>
+              <label for="santri-wali">Nama Wali Santri</label>
+              <input type="text" id="santri-wali" />
+            </div>
+            <div>
+              <label for="santri-telepon">No. Telepon / WA</label>
+              <input type="text" id="santri-telepon" />
+            </div>
+            <div>
+              <label for="santri-status">Status</label>
+              <select id="santri-status">
+                <option value="Aktif">Aktif</option>
+                <option value="Calon Santri">Calon Santri</option>
+                <option value="Alumni">Alumni</option>
+                <option value="Cuti">Cuti</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <label for="santri-catatan">Catatan</label>
+            <textarea id="santri-catatan"></textarea>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn" id="santri-submit-btn">Simpan Santri</button>
+            <button type="button" class="btn btn-secondary" onclick="resetSantriForm()">Bersihkan Form</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Daftar Santri</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>NIS</th>
+                <th>Nama</th>
+                <th>Kamar</th>
+                <th>Wali</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="santri-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRANSAKSI PEMASUKAN -->
+    <section id="tab-transaksi" class="tab-panel">
+      <div class="card">
+        <h2>Catat Transaksi Pemasukan</h2>
+        <form id="transaksi-form" onsubmit="handleTransaksiSubmit(event)">
+          <div class="form-grid">
+            <div>
+              <label for="trx-tanggal">Tanggal *</label>
+              <input type="date" id="trx-tanggal" required />
+            </div>
+            <div>
+              <label for="trx-santri">Santri (Opsional)</label>
+              <select id="trx-santri"></select>
+            </div>
+            <div>
+              <label for="trx-jenis">Jenis Pemasukan</label>
+              <select id="trx-jenis">
+                <option value="SPP / Syahriah">SPP / Syahriah</option>
+                <option value="Daftar Ulang">Daftar Ulang</option>
+                <option value="Infaq / Donasi">Infaq / Donasi</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label for="trx-nominal">Nominal (Rp) *</label>
+              <input type="number" id="trx-nominal" min="0" step="100" required />
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <label for="trx-keterangan">Keterangan</label>
+            <input type="text" id="trx-keterangan" placeholder="Contoh: Syahriah bulan Januari" />
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn">Simpan Transaksi</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Riwayat Pemasukan</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Santri</th>
+                <th>Jenis</th>
+                <th>Nominal</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="transaksi-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PENGELUARAN -->
+    <section id="tab-pengeluaran" class="tab-panel">
+      <div class="card">
+        <h2>Catat Pengeluaran</h2>
+        <form id="pengeluaran-form" onsubmit="handlePengeluaranSubmit(event)">
+          <div class="form-grid">
+            <div>
+              <label for="out-tanggal">Tanggal *</label>
+              <input type="date" id="out-tanggal" required />
+            </div>
+            <div>
+              <label for="out-kategori">Kategori</label>
+              <select id="out-kategori">
+                <option value="Konsumsi / Dapur">Konsumsi / Dapur</option>
+                <option value="Operasional & Utilitas">Operasional & Utilitas</option>
+                <option value="Honor / Pendidikan">Honor / Pendidikan</option>
+                <option value="Pemeliharaan">Pemeliharaan</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label for="out-nominal">Nominal (Rp) *</label>
+              <input type="number" id="out-nominal" min="0" step="100" required />
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <label for="out-keterangan">Keterangan</label>
+            <input type="text" id="out-keterangan" placeholder="Contoh: Belanja bahan pokok dapur" />
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn">Simpan Pengeluaran</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Riwayat Pengeluaran</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Kategori</th>
+                <th>Nominal</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="pengeluaran-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PENGATURAN & RESET -->
+    <section id="tab-pengaturan" class="tab-panel">
+      <div class="card">
+        <h2>Pengaturan Pondok</h2>
+        <form id="settings-form" onsubmit="handleSettingsSubmit(event)">
+          <div class="form-grid">
+            <div>
+              <label for="cfg-nama">Nama Pondok</label>
+              <input type="text" id="cfg-nama" />
+            </div>
+            <div>
+              <label for="cfg-alamat">Alamat Pondok</label>
+              <input type="text" id="cfg-alamat" />
+            </div>
+            <div>
+              <label for="cfg-kontak">Kontak Wali Santri</label>
+              <input type="text" id="cfg-kontak" />
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <label for="cfg-pengumuman">Pengumuman Portal</label>
+            <textarea id="cfg-pengumuman"></textarea>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn">Simpan Pengaturan</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Reset Database</h3>
+        <p style="color: var(--muted); font-size: 0.9rem;">
+          Menghapus seluruh data santri, transaksi pemasukan, dan pengeluaran. Tindakan ini tidak dapat dibatalkan.
+        </p>
+        <div class="actions">
+          <button type="button" class="btn btn-danger" onclick="resetDatabase()">Reset Seluruh Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Isi dengan URL Web App Google Apps Script jika ingin sinkronisasi ke Google Sheets
+    // Contoh: const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+    const APPS_SCRIPT_WEB_APP_URL = "";
+    const STORAGE_KEY = "pondok_nurul_ulum_state_v1";
+
+    let state = {
+      santri: [],
+      transaksi: [],
+      pengeluaran: [],
+      settings: {
+        namaPondok: "Pondok Nurul Ulum",
+        alamat: "Jl. Pesantren Nurul Ulum",
+        kontakWali: "Admin Pondok (0812-0000-0000)",
+        pengumuman: "Selamat datang di portal wali santri dan sistem administrasi Pondok Nurul Ulum."
+      }
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function formatRupiah(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadLocalState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          state = {
+            santri: parsed.santri || [],
+            transaksi: parsed.transaksi || [],
+            pengeluaran: parsed.pengeluaran || [],
+            settings: { ...state.settings, ...(parsed.settings || {}) }
+          };
+        } catch (e) {}
+      }
+    }
+
+    function hasAppsScriptRunner() {
+      return typeof google !== "undefined" && google.script && google.script.run;
+    }
+
+    async function callBackend(action, payload = {}) {
+      if (hasAppsScriptRunner() && typeof google.script.run[action] === "function") {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)[action](payload);
+        });
+      }
+
+      if (APPS_SCRIPT_WEB_APP_URL) {
+        if (action === "refreshData") {
+          const res = await fetch(`${APPS_SCRIPT_WEB_APP_URL}?action=refreshData`);
+          return await res.json();
+        }
+        const res = await fetch(APPS_SCRIPT_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, payload })
+        });
+        return await res.json();
+      }
+
+      // Fallback mode lokal/browser jika URL Web App belum diisi
+      loadLocalState();
+      if (action === "refreshData") {
+        return { ok: true, ...state };
+      }
+      if (action === "registerSantri") {
+        const record = { id: payload.id || ("SNT-" + Date.now()), ...payload };
+        state.santri.push(record);
+        saveLocalState();
+        return { ok: true, data: record };
+      }
+      if (action === "updateSantri") {
+        state.santri = state.santri.map((s) => (s.id === payload.id ? { ...s, ...payload } : s));
+        saveLocalState();
+        return { ok: true, data: payload };
+      }
+      if (action === "saveTransaksi") {
+        const record = { id: payload.id || ("TRX-" + Date.now()), ...payload, nominal: Number(payload.nominal || 0) };
+        state.transaksi.push(record);
+        saveLocalState();
+        return { ok: true, data: record };
+      }
+      if (action === "savePengeluaran") {
+        const record = { id: payload.id || ("OUT-" + Date.now()), ...payload, nominal: Number(payload.nominal || 0) };
+        state.pengeluaran.push(record);
+        saveLocalState();
+        return { ok: true, data: record };
+      }
+      if (action === "updateSettings") {
+        state.settings = { ...state.settings, ...payload };
+        saveLocalState();
+        return { ok: true, settings: state.settings };
+      }
+      if (action === "resetDatabase") {
+        state.santri = [];
+        state.transaksi = [];
+        state.pengeluaran = [];
+        saveLocalState();
+        return { ok: true };
+      }
+      return { ok: true };
+    }
+
+    function updateConnectionBadge() {
+      const el = document.getElementById("backend-status");
+      if (hasAppsScriptRunner()) {
+        el.textContent = "Terhubung: Google Apps Script";
+      } else if (APPS_SCRIPT_WEB_APP_URL) {
+        el.textContent = "Terhubung: Web App API";
+      } else {
+        el.textContent = "Mode GitHub Pages (Penyimpanan Lokal)";
+      }
+    }
+
+    async function refreshData() {
+      updateConnectionBadge();
+      try {
+        const res = await callBackend("refreshData", {});
+        if (res && res.ok !== false) {
+          state = {
+            santri: res.santri || [],
+            transaksi: res.transaksi || [],
+            pengeluaran: res.pengeluaran || [],
+            settings: { ...state.settings, ...(res.settings || {}) }
+          };
+          saveLocalState();
+          renderAll();
+        }
+      } catch (err) {
+        loadLocalState();
+        renderAll();
+        showToast("Gagal memuat data server, menampilkan data lokal.");
+      }
+    }
+
+    async function registerSantri(payload) {
+      const res = await callBackend("registerSantri", payload);
+      await refreshData();
+      showToast("Data santri berhasil disimpan.");
+      return res;
+    }
+
+    async function updateSantri(payload) {
+      const res = await callBackend("updateSantri", payload);
+      await refreshData();
+      showToast("Data santri berhasil diperbarui.");
+      return res;
+    }
+
+    async function saveTransaksi(payload) {
+      const res = await callBackend("saveTransaksi", payload);
+      await refreshData();
+      showToast("Transaksi pemasukan berhasil disimpan.");
+      return res;
+    }
+
+    async function savePengeluaran(payload) {
+      const res = await callBackend("savePengeluaran", payload);
+      await refreshData();
+      showToast("Pengeluaran berhasil disimpan.");
+      return res;
+    }
+
+    async function updateSettings(payload) {
+      const res = await callBackend("updateSettings", payload);
+      await refreshData();
+      showToast("Pengaturan berhasil disimpan.");
+      return res;
+    }
+
+    async function resetDatabase() {
+      if (!confirm("Yakin ingin mereset seluruh data santri, transaksi, dan pengeluaran?")) return;
+      await callBackend("resetDatabase", {});
+      await refreshData();
+      showToast("Database telah direset.");
+    }
+
+    function renderAll() {
+      const totalMasuk = state.transaksi.reduce((acc, t) => acc + Number(t.nominal || 0), 0);
+      const totalKeluar = state.pengeluaran.reduce((acc, p) => acc + Number(p.nominal || 0), 0);
+      const saldo = totalMasuk - totalKeluar;
+
+      document.getElementById("stat-santri").textContent = state.santri.length;
+      document.getElementById("stat-pemasukan").textContent = formatRupiah(totalMasuk);
+      document.getElementById("stat-pengeluaran").textContent = formatRupiah(totalKeluar);
+      document.getElementById("stat-saldo").textContent = formatRupiah(saldo);
+
+      const s = state.settings || {};
+      document.getElementById("header-pondok-name").textContent = s.namaPondok || "Pondok Nurul Ulum";
+      document.getElementById("header-pondok-alamat").textContent = s.alamat || "Portal Wali Santri, Administrasi Santri & Keuangan";
+      document.getElementById("portal-pengumuman").textContent = s.pengumuman || "";
+      document.getElementById("portal-kontak").textContent = s.kontakWali || "-";
+
+      document.getElementById("cfg-nama").value = s.namaPondok || "";
+      document.getElementById("cfg-alamat").value = s.alamat || "";
+      document.getElementById("cfg-kontak").value = s.kontakWali || "";
+      document.getElementById("cfg-pengumuman").value = s.pengumuman || "";
+
+      renderPortalSantri();
+      renderSantriTable();
+      renderSantriSelect();
+      renderTransaksiTable();
+      renderPengeluaranTable();
+    }
+
+    function renderPortalSantri() {
+      const q = (document.getElementById("cari-santri-input").value || "").toLowerCase().trim();
+      const filtered = state.santri.filter((item) => {
+        if (!q) return true;
+        return (
+          String(item.nama || "").toLowerCase().includes(q) ||
+          String(item.nis || "").toLowerCase().includes(q) ||
+          String(item.wali || "").toLowerCase().includes(q)
+        );
+      });
+      const tbody = document.getElementById("portal-santri-tbody");
+      tbody.innerHTML = filtered.length
+        ? filtered.map((item) => `
+            <tr>
+              <td>${item.nis || "-"}</td>
+              <td>${item.nama || "-"}</td>
+              <td>${item.kamar || "-"}</td>
+              <td>${item.wali || "-"}</td>
+              <td>${item.status || "Aktif"}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5">Belum ada data santri yang cocok.</td></tr>`;
+    }
+
+    function renderSantriTable() {
+      const tbody = document.getElementById("santri-tbody");
+      tbody.innerHTML = state.santri.length
+        ? state.santri.map((item) => `
+            <tr>
+              <td>${item.nis || "-"}</td>
+              <td>${item.nama || "-"}</td>
+              <td>${item.kamar || "-"}</td>
+              <td>${item.wali || "-"}</td>
+              <td>${item.status || "Aktif"}</td>
+              <td><button type="button" class="btn btn-secondary" onclick='editSantri("${item.id}")'>Edit</button></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6">Belum ada data santri.</td></tr>`;
+    }
+
+    function renderSantriSelect() {
+      const sel = document.getElementById("trx-santri");
+      sel.innerHTML = `<option value="">-- Umum / Bukan per Santri --</option>` +
+        state.santri.map((s) => `<option value="${s.id}" data-nama="${s.nama || ""}">${s.nama} (${s.nis || "Tanpa NIS"})</option>`).join("");
+    }
+
+    function renderTransaksiTable() {
+      const tbody = document.getElementById("transaksi-tbody");
+      tbody.innerHTML = state.transaksi.length
+        ? state.transaksi.map((t) => `
+            <tr>
+              <td>${t.tanggal || "-"}</td>
+              <td>${t.namaSantri || "-"}</td>
+              <td>${t.jenis || "-"}</td>
+              <td>${formatRupiah(t.nominal)}</td>
+              <td>${t.keterangan || "-"}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5">Belum ada transaksi pemasukan.</td></tr>`;
+    }
+
+    function renderPengeluaranTable() {
+      const tbody = document.getElementById("pengeluaran-tbody");
+      tbody.innerHTML = state.pengeluaran.length
+        ? state.pengeluaran.map((p) => `
+            <tr>
+              <td>${p.tanggal || "-"}</td>
+              <td>${p.kategori || "-"}</td>
+              <td>${formatRupiah(p.nominal)}</td>
+              <td>${p.keterangan || "-"}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4">Belum ada pengeluaran.</td></tr>`;
+    }
+
+    function editSantri(id) {
+      const target = state.santri.find((s) => String(s.id) === String(id));
+      if (!target) return;
+      document.getElementById("santri-id").value = target.id;
+      document.getElementById("santri-nama").value = target.nama || "";
+      document.getElementById("santri-nis").value = target.nis || "";
+      document.getElementById("santri-kamar").value = target.kamar || "";
+      document.getElementById("santri-wali").value = target.wali || "";
+      document.getElementById("santri-telepon").value = target.telepon || "";
+      document.getElementById("santri-status").value = target.status || "Aktif";
+      document.getElementById("santri-catatan").value = target.catatan || "";
+      document.getElementById("form-santri-title").textContent = "Edit Data Santri";
+      document.getElementById("santri-submit-btn").textContent = "Perbarui Santri";
+    }
+
+    function resetSantriForm() {
+      document.getElementById("santri-form").reset();
+      document.getElementById("santri-id").value = "";
+      document.getElementById("form-santri-title").textContent = "Pendaftaran Santri Baru";
+      document.getElementById("santri-submit-btn").textContent = "Simpan Santri";
+    }
+
+    async function handleSantriSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById("santri-id").value;
+      const payload = {
+        id: id || ("SNT-" + Date.now()),
+        nama: document.getElementById("santri-nama").value.trim(),
+        nis: document.getElementById("santri-nis").value.trim(),
+        kamar: document.getElementById("santri-kamar").value.trim(),
+        wali: document.getElementById("santri-wali").value.trim(),
+        telepon: document.getElementById("santri-telepon").value.trim(),
+        status: document.getElementById("santri-status").value,
+        catatan: document.getElementById("santri-catatan").value.trim()
+      };
+      if (id) {
+        await updateSantri(payload);
+      } else {
+        await registerSantri(payload);
+      }
+      resetSantriForm();
+    }
+
+    async function handleTransaksiSubmit(e) {
+      e.preventDefault();
+      const sel = document.getElementById("trx-santri");
+      const selectedOpt = sel.options[sel.selectedIndex];
+      const payload = {
+        id: "TRX-" + Date.now(),
+        tanggal: document.getElementById("trx-tanggal").value,
+        santriId: sel.value,
+        namaSantri: selectedOpt ? (selectedOpt.getAttribute("data-nama") || "") : "",
+        jenis: document.getElementById("trx-jenis").value,
+        nominal: Number(document.getElementById("trx-nominal").value || 0),
+        keterangan: document.getElementById("trx-keterangan").value.trim()
+      };
+      await saveTransaksi(payload);
+      e.target.reset();
+      document.getElementById("trx-tanggal").valueAsDate = new Date();
+    }
+
+    async function handlePengeluaranSubmit(e) {
+      e.preventDefault();
+      const payload = {
+        id: "OUT-" + Date.now(),
+        tanggal: document.getElementById("out-tanggal").value,
+        kategori: document.getElementById("out-kategori").value,
+        nominal: Number(document.getElementById("out-nominal").value || 0),
+        keterangan: document.getElementById("out-keterangan").value.trim()
+      };
+      await savePengeluaran(payload);
+      e.target.reset();
+      document.getElementById("out-tanggal").valueAsDate = new Date();
+    }
+
+    async function handleSettingsSubmit(e) {
+      e.preventDefault();
+      const payload = {
+        namaPondok: document.getElementById("cfg-nama").value.trim(),
+        alamat: document.getElementById("cfg-alamat").value.trim(),
+        kontakWali: document.getElementById("cfg-kontak").value.trim(),
+        pengumuman: document.getElementById("cfg-pengumuman").value.trim()
+      };
+      await updateSettings(payload);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("trx-tanggal").valueAsDate = new Date();
+      document.getElementById("out-tanggal").valueAsDate = new Date();
+      refreshData();
+    });
+  </script>
+</body>
+</html>
